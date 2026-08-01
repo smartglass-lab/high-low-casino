@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=600, height=600, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="チップを賭けて次のカードがHIGHかLOWかを当てるカジノ風カードゲーム。連勝ダブルアップで大勝ちを狙え!">
+  <meta name="mrbd-web-app-capable" content="yes">
+  <title>High &amp; Low Casino</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ ホーム ============ -->
+    <div id="home" class="screen">
+      <div class="table">
+        <div class="home-content">
+          <div class="logo">
+            <div class="logo-suits"><span class="s-black">&#9824;</span><span class="s-red">&#9829;</span><span class="s-red">&#9830;</span><span class="s-black">&#9827;</span></div>
+            <h1 class="logo-title">HIGH <span class="logo-amp">&amp;</span> LOW</h1>
+            <div class="logo-sub">&#9670; ROYAL CASINO &#9670;</div>
+          </div>
+
+          <div class="balance-plate">
+            <span class="coin">&#127183;</span>
+            <span id="home-balance" class="balance-num">1000</span>
+            <span class="balance-unit">チップ</span>
+          </div>
+
+          <div class="home-stats">
+            <div class="stat"><span class="stat-label">最高連勝</span><span class="stat-value" id="stat-streak">0</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-label">勝利数</span><span class="stat-value" id="stat-wins">0</span></div>
+          </div>
+
+          <div class="home-buttons">
+            <button class="btn btn-gold focusable" data-action="start">ゲームスタート</button>
+            <button class="btn btn-outline focusable" data-action="help">あそびかた</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ゲーム ============ -->
+    <div id="game" class="screen hidden">
+      <div class="table">
+        <div class="game-top">
+          <div class="pill"><span class="coin">&#127183;</span><span id="game-balance">0</span></div>
+          <div class="pill pill-pot" id="pot-pill"><span class="pill-label" id="pot-label">BET</span><span id="pot-value">0</span></div>
+          <div class="pill pill-streak" id="streak-pill"><span class="fire">&#128293;</span><span id="streak-value">0</span>連勝</div>
+        </div>
+
+        <div class="card-area">
+          <div class="card-slot">
+            <div class="pcard" id="card-current">
+              <div class="pcard-inner">
+                <div class="pcard-face pcard-front" id="front-current"></div>
+                <div class="pcard-face pcard-back"><span class="back-gem">&#9670;</span></div>
+              </div>
+            </div>
+            <div class="slot-label">いまのカード</div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="card-slot">
+            <div class="pcard face-down" id="card-next">
+              <div class="pcard-inner">
+                <div class="pcard-face pcard-front" id="front-next"></div>
+                <div class="pcard-face pcard-back"><span class="back-gem">&#9670;</span></div>
+              </div>
+            </div>
+            <div class="slot-label">つぎのカード</div>
+          </div>
+        </div>
+
+        <div class="banner-zone">
+          <div class="banner hidden" id="banner"></div>
+        </div>
+
+        <!-- ベット選択 -->
+        <div class="controls" id="bet-controls">
+          <div class="prompt">ベット額をえらんでタップ</div>
+          <div class="chip-row">
+            <button class="chip-btn chip-25 focusable" data-action="bet" data-amount="25"><span class="chip-num">25</span></button>
+            <button class="chip-btn chip-50 focusable" data-action="bet" data-amount="50"><span class="chip-num">50</span></button>
+            <button class="chip-btn chip-100 focusable" data-action="bet" data-amount="100"><span class="chip-num">100</span></button>
+            <button class="chip-btn chip-allin focusable" data-action="bet" data-amount="all"><span class="chip-num">ALL<br>IN</span></button>
+          </div>
+          <button class="btn btn-outline btn-small focusable" data-action="go-home">&#8592; ホームへもどる</button>
+        </div>
+
+        <!-- HIGH / LOW 選択 -->
+        <div class="controls hidden" id="guess-controls">
+          <div class="prompt">つぎのカードは… どっち？</div>
+          <div class="hl-row">
+            <button class="btn hl-btn hl-high focusable" data-action="guess-high"><span class="hl-arrow">&#9650;</span> HIGH</button>
+            <button class="btn hl-btn hl-low focusable" data-action="guess-low"><span class="hl-arrow">&#9660;</span> LOW</button>
+          </div>
+        </div>
+
+        <!-- 勝ち: ダブルアップ or 回収 -->
+        <div class="controls hidden" id="win-controls">
+          <div class="hl-row">
+            <button class="btn btn-gold focusable" data-action="double">ダブルアップ &#215;2</button>
+            <button class="btn btn-outline focusable" data-action="cashout">かいしゅうする</button>
+          </div>
+        </div>
+
+        <!-- 引き分け -->
+        <div class="controls hidden" id="draw-controls">
+          <button class="btn btn-gold focusable" data-action="continue-draw">ひきわけ！ もういちどめくる</button>
+        </div>
+
+        <!-- 負け -->
+        <div class="controls hidden" id="lose-controls">
+          <div class="hl-row">
+            <button class="btn btn-gold focusable" data-action="retry">もういちど</button>
+            <button class="btn btn-outline focusable" data-action="go-home">ホームへ</button>
+          </div>
+        </div>
+
+        <!-- チップ切れ -->
+        <div class="controls hidden" id="broke-controls">
+          <div class="prompt">チップがなくなった…</div>
+          <button class="btn btn-gold focusable" data-action="refill">チップを補充する（&#65291;500）</button>
+          <button class="btn btn-outline btn-small focusable" data-action="go-home">&#8592; ホームへもどる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ あそびかた ============ -->
+    <div id="help" class="screen hidden">
+      <div class="table">
+        <div class="help-content">
+          <h2 class="help-title">&#9670; あそびかた &#9670;</h2>
+          <ul class="help-list">
+            <li><span class="help-icon">&#127183;</span>チップをベットして、つぎのカードが いまのカードより <b class="t-red">HIGH（大きい）</b>か <b class="t-blue">LOW（小さい）</b>かを当てよう</li>
+            <li><span class="help-icon">&#127136;</span>A がいちばん小さく、K がいちばん大きい</li>
+            <li><span class="help-icon">&#10024;</span>当たるとチップが2倍に！ <b class="t-gold">ダブルアップ</b>で さらに2倍をねらえる</li>
+            <li><span class="help-icon">&#129309;</span>おなじ数字は ひきわけ。チップはへらない</li>
+            <li><span class="help-icon">&#128176;</span>「かいしゅう」すると 勝ち分がざんだかに入る。よくばりすぎに注意！</li>
+          </ul>
+          <button class="btn btn-outline focusable" data-action="back">&#8592; もどる</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

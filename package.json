@@ -1,0 +1,9 @@
+{
+  "name": "high-low-casino",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meta Ray-Ban Display 用ハイ&ロー カードゲーム WebApp（ローカル確認用サーバー付き）",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
